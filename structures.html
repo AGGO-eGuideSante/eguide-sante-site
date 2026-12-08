@@ -31,6 +31,14 @@
   .encadre { background: var(--accent-clair); border-radius: 12px; padding: 18px 20px; margin: 20px 0; }
   .bouton { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 22px; border-radius: 10px; margin-top: 8px; }
   .bouton:hover { background: #1E40AF; }
+  h3 { font-size: 1.1em; margin: 28px 0 8px; }
+  table.tarifs { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95em; }
+  table.tarifs caption { text-align: left; font-weight: 700; margin-bottom: 8px; }
+  table.tarifs th, table.tarifs td { border-bottom: 1px solid var(--bordure); padding: 10px 8px; text-align: left; vertical-align: top; }
+  table.tarifs thead th { background: var(--accent-clair); }
+  table.tarifs td:last-child, table.tarifs tbody th { white-space: nowrap; }
+  table.tarifs td:last-child { font-weight: 700; }
+  @media (max-width: 560px) { table.tarifs thead { display: none; } table.tarifs tr { display: block; border-bottom: 1px solid var(--bordure); padding: 8px 0; } table.tarifs th, table.tarifs td { display: block; border: 0; padding: 2px 0; } table.tarifs td:nth-child(2)::before { content: "Téléphones : "; font-weight: 400; } }
   footer { margin-top: 56px; padding: 16px 20px 40px; border-top: 1px solid var(--bordure); color: var(--discret); font-size: 0.9em; }
 </style>
 </head>
@@ -79,7 +87,21 @@
     <p>Détails : <a href="confidentialite.html">politique de confidentialité de l'application</a>.</p>
 
     <h2>Tarif et commande</h2>
-    <p class="chapeau"><strong>À partir de 120 € par an</strong> pour 20 téléphones. Accès illimité pour une structure, réseaux et départements : sur devis.</p>
+    <table class="tarifs">
+      <caption>Licences eGuide Santé Plus pour les structures, prix par an</caption>
+      <thead>
+        <tr><th scope="col">Licence</th><th scope="col">Téléphones</th><th scope="col">Pour qui</th><th scope="col">Prix par an</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Structure 20</th><td>20</td><td>CCAS, association, petit service</td><td>120 €</td></tr>
+        <tr><th scope="row">Structure 50</th><td>50</td><td>Établissement, service départemental</td><td>250 €</td></tr>
+        <tr><th scope="row">Structure 100</th><td>100</td><td>Grande association, réseau local, employeur</td><td>450 €</td></tr>
+        <tr><th scope="row">Territoire</th><td>Illimité sur un territoire</td><td>Département, MDPH, intercommunalité, mutuelle, caisse</td><td>Sur devis</td></tr>
+      </tbody>
+    </table>
+    <p>La licence Territoire comprend un bilan annuel du nombre de téléphones activés et peut afficher le nom du financeur dans l'application.</p>
+    <h3>Qui a besoin d'une licence ?</h3>
+    <p>La consultation de l'application reste gratuite pour tous, professionnels compris. L'abonnement individuel à 9,99 € par an est réservé à un usage personnel et privé. Quand les fonctions d'eGuide Santé Plus servent pour le compte d'une organisation (accompagner des usagers, des patients, des adhérents, équiper des équipes), elles relèvent d'une licence de cette organisation. Voir les <a href="conditions-utilisation.html">conditions d'utilisation</a>.</p>
     <p>Le prix est forfaitaire, net (TVA non applicable, article 293 B du CGI), selon le nombre de téléphones. Nous établissons un contrat simple et une facture (déposée sur Chorus Pro pour les acheteurs publics). Paiement par virement ou mandat administratif.</p>
     <p>AGGO est un entrepreneur individuel basé à Saint-Nazaire, fondé par Frédéric GOBIN après plus de 30 ans de direction et de conseil d'établissements sanitaires, médico-sociaux, du handicap et de la santé mentale.</p>
     <p><a class="bouton" href="mailto:contact@aggo-sante.fr?subject=Demande%20de%20devis%20eGuide%20Sant%C3%A9%20pour%20ma%20structure">Demander un devis</a></p>
