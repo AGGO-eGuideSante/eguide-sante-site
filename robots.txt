@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eguide.aggo-sante.fr/sitemap.xml
