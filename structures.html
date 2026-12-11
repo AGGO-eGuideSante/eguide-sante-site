@@ -17,6 +17,9 @@
   h1 { font-size: 1.8em; line-height: 1.25; margin: 28px 0 8px; }
   h2 { font-size: 1.3em; margin: 40px 0 10px; }
   .chapeau { font-size: 1.1em; }
+  @font-face { font-family: "Caveat"; src: url("fonts/Caveat_700Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+  .devise { margin: 28px 0 0; font-family: "Caveat", cursive; font-weight: 700; color: var(--accent); font-size: 1.9em; line-height: 1; transform: rotate(-1.5deg); transform-origin: left center; }
+  .devise + h1 { margin-top: 6px; }
   a { color: var(--accent); text-underline-offset: 3px; }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   ul { padding-left: 1.2em; }
@@ -49,6 +52,7 @@
   </header>
 
   <main id="contenu">
+    <p class="devise">Le bon endroit. La bonne réponse. Le bon moment.</p>
     <h1>Offrez eGuide Santé Plus aux personnes que vous accompagnez</h1>
     <p class="chapeau">Un code d'accès suffit : vos usagers, leurs proches aidants ou vos équipes profitent de toutes les fonctions d'eGuide Santé Plus, sans rien payer, sans compte à créer et sans qu'aucune donnée personnelle ne vous soit transmise.</p>
 
