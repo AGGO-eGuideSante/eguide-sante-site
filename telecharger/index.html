@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Télécharger eGuide Santé — iPhone et Android</title>
+  <meta name="description" content="Télécharger gratuitement l'application eGuide Santé sur l'App Store (iPhone) ou Google Play (Android). Application créée et éditée par AGGO.">
+  <link rel="canonical" href="https://eguide.aggo-sante.fr/telecharger/">
+  <meta property="og:title" content="Télécharger eGuide Santé">
+  <meta property="og:description" content="L'application gratuite pour s'informer sur la santé, le handicap, l'autonomie et les aidants. Le bon endroit. La bonne réponse. Le bon moment.">
+  <meta property="og:url" content="https://eguide.aggo-sante.fr/telecharger/">
+  <style>
+  :root { color-scheme: light; --encre: #14213D; --accent: #1D4ED8; --discret: #4A5568; --fond: #FFFFFF; --bordure: #E2E8F0; --carte: #F4F6FA; --soleil: #FCD34D; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Atkinson Hyperlegible", Verdana, Arial, Helvetica, sans-serif; font-size: 18px; line-height: 1.6; color: var(--encre); background: var(--fond); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 24px; }
+  h1 { font-size: 1.9em; line-height: 1.2; margin: 0 0 8px; }
+  .devise { margin: 0 0 20px; color: var(--accent); font-weight: 700; }
+  .marque { display: flex; align-items: center; gap: 12px; font-weight: 700; margin-bottom: 20px; }
+  .marque img { width: 56px; height: 56px; border-radius: 14px; }
+  .boutons { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin: 24px 0; }
+  .bouton { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px; border: 2px solid var(--bordure); border-radius: 16px; background: var(--carte); text-decoration: none; color: var(--encre); }
+  .bouton:hover { border-color: var(--accent); }
+  .bouton:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .bouton b { font-size: 1.15em; }
+  .bouton span { color: var(--discret); font-size: .95em; }
+  .bouton .action { display: inline-block; margin-top: 4px; padding: 10px 18px; border-radius: 999px; background: var(--encre); color: #fff; font-weight: 700; }
+  .bouton img { width: 150px; height: 150px; background: #fff; padding: 6px; border-radius: 10px; }
+  .bouton.ferme { opacity: .75; }
+  .bouton.ferme .action { background: var(--discret); }
+  .note { padding: 12px 16px; border-left: 6px solid var(--soleil); background: #FEF3C7; border-radius: 10px; }
+  footer { max-width: 760px; margin: 0 auto; padding: 16px 20px 40px; border-top: 1px solid var(--bordure); color: var(--discret); font-size: .9em; }
+  a { color: var(--accent); }
+  @media (max-width: 600px) { .bouton img { display: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="marque"><img src="icone.png" alt="">eGuide Santé</div>
+    <h1>Télécharger eGuide Santé</h1>
+    <p class="devise">Le bon endroit. La bonne réponse. Le bon moment.</p>
+    <p>L'application gratuite pour s'informer sur la santé, le handicap, l'autonomie et les aidants, et trouver les bons interlocuteurs près de chez soi. Sans compte, sans publicité, sans traceur.</p>
+
+    <p id="message" class="note" hidden></p>
+
+    <div class="boutons">
+      <a class="bouton" id="ios" href="https://apps.apple.com/fr/app/id6844462527">
+        <img src="qr-app-store.png" alt="">
+        <b>iPhone et iPad</b>
+        <span>sur l'App Store</span>
+        <span class="action">Télécharger dans l'App Store</span>
+      </a>
+      <a class="bouton" id="android" href="https://play.google.com/store/apps/details?id=fr.aggosante.eguidesante">
+        <img src="qr-google-play.png" alt="">
+        <b>Android</b>
+        <span>sur Google Play</span>
+        <span class="action">Disponible sur Google Play</span>
+      </a>
+    </div>
+
+    <p id="scanner">Sur ordinateur, scannez le QR code avec l'appareil photo de votre téléphone.</p>
+    <p>Gratuit pour tous. Version Plus à 9,99&nbsp;€ par an. Structures&nbsp;: offrez l'accès complet à vos usagers, renseignements sur <a href="https://aggo-sante.fr/eguide-sante">aggo-sante.fr/eguide-sante</a>.</p>
+  </main>
+  <footer>
+    <p>eGuide Santé est créée et éditée par AGGO. App Store est une marque d'Apple Inc. Google Play est une marque de Google LLC.</p>
+    <p><a href="../index.html">Informations légales</a> · Contact&nbsp;: <a href="mailto:contact@aggo-sante.fr">contact@aggo-sante.fr</a></p>
+  </footer>
+
+  <script>
+  // ✏️ Le jour de la publication sur chaque boutique : passer la valeur à true.
+  var OUVERT = { ios: false, android: true };
+  // Jeton fournisseur Apple (pt=…), facultatif : il sert seulement à compter les sources.
+  var JETON_APPLE = "";
+
+  (function () {
+    // ?s=linkedin, ?s=qr-flyer, ?s=signature-mail… : la source est transmise aux boutiques.
+    var s = (new URLSearchParams(location.search).get("s") || "site-web").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40) || "site-web";
+    var apple = "https://apps.apple.com/fr/app/id6844462527?" + (JETON_APPLE ? "pt=" + JETON_APPLE + "&" : "") + "ct=" + s + "&mt=8";
+    var google = "https://play.google.com/store/apps/details?id=fr.aggosante.eguidesante&referrer=" +
+      encodeURIComponent("utm_source=" + s + "&utm_medium=lien&utm_campaign=lancement");
+    var lienIos = document.getElementById("ios"), lienAndroid = document.getElementById("android");
+    lienIos.href = apple; lienAndroid.href = google;
+
+    var ua = navigator.userAgent || "";
+    var estIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var estAndroid = /Android/.test(ua);
+
+    function fermer(lien) {
+      lien.classList.add("ferme");
+      lien.removeAttribute("href");
+      lien.setAttribute("aria-disabled", "true");
+      lien.querySelector(".action").textContent = "Bientôt disponible";
+      var img = lien.querySelector("img"); if (img) img.remove();
+    }
+    if (!OUVERT.ios) fermer(lienIos);
+    if (!OUVERT.android) fermer(lienAndroid);
+
+    // Sur téléphone, on ouvre directement la bonne boutique.
+    if (estIos && OUVERT.ios) { location.replace(apple); return; }
+    if (estAndroid && OUVERT.android) { location.replace(google); return; }
+
+    if (!OUVERT.ios || !OUVERT.android) {
+      document.getElementById("scanner").hidden = true;
+      var m = document.getElementById("message");
+      m.hidden = false;
+      m.textContent = (!OUVERT.ios && !OUVERT.android)
+        ? "L'application est en cours de validation par l'App Store et Google Play. Pour être informé de sa sortie : contact@aggo-sante.fr"
+        : "L'application arrive très bientôt sur " + (OUVERT.ios ? "Google Play" : "l'App Store") + ". Pour être informé : contact@aggo-sante.fr";
+    }
+  })();
+  </script>
+</body>
+</html>
