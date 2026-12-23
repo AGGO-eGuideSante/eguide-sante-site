@@ -127,6 +127,40 @@
           el("p", {}, el("a", { href: q.lien, target: "_blank" }, `Lire dans la fiche «\u00a0${q.fiche}\u00a0»`), " ", el("small", {}, "(nouvel onglet)")));
       })),
     );
+    if (score >= seuil) feter();
+  }
+
+  // La fête d'un bon score : feux d'artifice, paillettes et ballons, une seule fois, sans clignotement.
+  // Rien si le visiteur demande moins d'animations. Équivalent dans l'application : FeteReussite.tsx.
+  function feter() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelector(".fete")?.remove();
+    const couleurs = ["#F59E0B", "#FCD34D", "#2563EB", "#0F766E", "#F472B6", "#B91C1C"];
+    const auHasard = (min, max) => min + Math.random() * (max - min);
+    const L = innerWidth, H = innerHeight;
+    const scene = el("div", { class: "fete", "aria-hidden": "true" });
+    document.body.append(scene);
+    const lancer = (classe, couleur, x, y, etapes, duration, delay) => {
+      const forme = el("span", { class: classe });
+      forme.style.cssText = `left:${x}px;top:${y}px;--c:${couleur}`;
+      scene.append(forme);
+      return forme.animate(etapes, { duration, delay, fill: "both", easing: classe === "etincelle" ? "ease-out" : "linear" }).finished;
+    };
+    const fins = [];
+    [[.25, .24, 100], [.76, .18, 900], [.5, .38, 1800]].forEach(([x, y, delai], f) => {
+      for (let i = 0; i < 18; i++) {
+        const angle = (i / 18) * 2 * Math.PI, rayon = Math.min(L, 700) * (i % 2 ? .18 : .28);
+        const arrivee = `translate(${Math.cos(angle) * rayon}px, ${Math.sin(angle) * rayon + 24}px)`;
+        fins.push(lancer("etincelle", couleurs[(f * 2 + (i % 2)) % 6], x * L, y * H, [{ transform: "none", opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .55 }, { transform: arrivee, opacity: 0 }], 1500, delai));
+      }
+    });
+    for (let i = 0; i < 40; i++) {
+      fins.push(lancer("paillette", couleurs[i % 6], Math.random() * L, 0, [{ transform: "translateY(-30px)" }, { transform: `translate(${auHasard(-40, 40)}px, ${H + 30}px) rotate(${auHasard(360, 1080)}deg)` }], auHasard(2300, 3100), auHasard(0, 1800)));
+    }
+    for (let i = 0; i < 7; i++) {
+      fins.push(lancer("ballon", couleurs[i % 6], ((i + auHasard(.2, .6)) / 7) * L, 0, [{ transform: `translateY(${H + 20}px)` }, { transform: `translate(${auHasard(-30, 30)}px, -140px)` }], auHasard(3000, 3700), auHasard(0, 1200)));
+    }
+    Promise.allSettled(fins).then(() => scene.remove());
   }
 
   function attestation(score) {
