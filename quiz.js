@@ -33,8 +33,8 @@
     }
     return l;
   };
-  // La présentation : le 3114 (quiz Santé mentale) se touche pour appeler
-  document.getElementById("quiz-presentation").replaceChildren(...quiz.presentation.split(/(3114)/).map((t) => (t === "3114" ? el("a", { href: "tel:3114" }, t) : t)));
+  // La présentation : les numéros d'urgence (quiz Santé mentale et Urgence) se touchent pour appeler
+  document.getElementById("quiz-presentation").replaceChildren(...quiz.presentation.split(/\b(15|17|119|3133|3114)\b/).map((t) => (/^(15|17|119|3133|3114)$/.test(t) ? el("a", { href: "tel:" + t }, t) : t)));
   // Remplace le contenu et place le lecteur d'écran (et la page) sur le nouveau titre
   const afficher = (...elements) => {
     zone.replaceChildren(...elements);
