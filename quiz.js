@@ -129,7 +129,7 @@
           el("h3", {}, q.question),
           !juste && reponses[i] && el("p", {}, `Vous avez répondu\u00a0: ${reponses[i]}`),
           el("p", {}, el("strong", {}, `La réponse\u00a0: ${q.reponses[0]}`), el("br"), q.explication),
-          el("p", {}, el("a", { href: q.lien, target: "_blank" }, `Lire dans la fiche «\u00a0${q.fiche}\u00a0»`), " ", el("small", {}, "(nouvel onglet)")));
+          el("p", {}, el("a", { href: q.lien, target: "_blank" }, q.appli ? `Retrouver ce mot dans l’application\u00a0: «\u00a0${q.fiche}\u00a0»` : `Lire dans la fiche «\u00a0${q.fiche}\u00a0»`), " ", el("small", {}, "(nouvel onglet)")));
       })),
     );
     if (score >= seuil) feter();
