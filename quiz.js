@@ -10,7 +10,6 @@
   const quiz = domaines.find((x) => x.id === demande) ?? general;
   document.getElementById("quiz-titre").textContent = quiz.titre;
   document.getElementById("quiz-edition").textContent = quiz.sousTitre;
-  document.getElementById("quiz-presentation").textContent = quiz.presentation;
   document.getElementById("choix-quiz").value = quiz.id;
   const choixNiveau = zone.innerHTML;
   let minuteur;
@@ -34,6 +33,8 @@
     }
     return l;
   };
+  // La présentation : le 3114 (quiz Santé mentale) se touche pour appeler
+  document.getElementById("quiz-presentation").replaceChildren(...quiz.presentation.split(/(3114)/).map((t) => (t === "3114" ? el("a", { href: "tel:3114" }, t) : t)));
   // Remplace le contenu et place le lecteur d'écran (et la page) sur le nouveau titre
   const afficher = (...elements) => {
     zone.replaceChildren(...elements);
