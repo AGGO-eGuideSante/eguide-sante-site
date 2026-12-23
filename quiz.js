@@ -6,7 +6,7 @@
   const maintenant = new Date();
   const mois = `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, "0")}`;
   const edition = editions.filter((x) => x.mois <= mois).at(-1) ?? editions[0];
-  document.getElementById("quiz-edition").textContent = `Édition de ${edition.nom}`;
+  document.getElementById("quiz-edition").textContent = `Édition ${edition.deNom}`;
   const choixNiveau = zone.innerHTML;
   let minuteur;
 
@@ -169,7 +169,7 @@
       ev.preventDefault();
       if (!nom.value.trim()) return nom.focus();
       document.getElementById("attestation-nom").textContent = nom.value.trim();
-      document.getElementById("attestation-edition").textContent = edition.nom;
+      document.getElementById("attestation-edition").textContent = edition.deNom;
       document.getElementById("attestation-score").textContent = `${score}\u00a0%${score === 100 ? ", sans faute" : ""}`;
       document.getElementById("attestation-date").textContent = `Le ${new Date().toLocaleDateString("fr-FR")}`;
       document.body.classList.add("imprime-attestation");
