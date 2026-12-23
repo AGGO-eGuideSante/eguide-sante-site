@@ -1,12 +1,17 @@
-// Le Quiz du mois, version site. Tout se passe dans le navigateur : ni score ni nom ne sont enregistrés ou envoyés.
+// Les quiz, version site (quiz.html = le général ; quiz.html?quiz=qualite = un domaine). Tout se passe dans le navigateur : ni score ni nom ne sont enregistrés ou envoyés.
 // Les questions viennent de src/data/quiz.ts (window.QUIZ, écrit par generer.mjs).
 {
   const zone = document.getElementById("quiz");
-  const { editions, seuil } = window.QUIZ;
+  const { editions, domaines, seuil } = window.QUIZ;
   const maintenant = new Date();
   const mois = `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, "0")}`;
-  const edition = editions.filter((x) => x.mois <= mois).at(-1) ?? editions[0];
-  document.getElementById("quiz-edition").textContent = `Édition ${edition.deNom}`;
+  const general = editions.filter((x) => x.cle <= mois).at(-1) ?? editions[0];
+  const demande = new URLSearchParams(location.search).get("quiz");
+  const quiz = domaines.find((x) => x.id === demande) ?? general;
+  document.getElementById("quiz-titre").textContent = quiz.titre;
+  document.getElementById("quiz-edition").textContent = quiz.sousTitre;
+  document.getElementById("quiz-presentation").textContent = quiz.presentation;
+  document.getElementById("choix-quiz").value = quiz.id;
   const choixNiveau = zone.innerHTML;
   let minuteur;
 
@@ -50,7 +55,7 @@
   };
 
   function jouer(niveau, chrono) {
-    const posees = melanger(edition[niveau]).map((q) => ({ q, choix: melanger(q.reponses) }));
+    const posees = melanger(quiz[niveau]).map((q) => ({ q, choix: melanger(q.reponses) }));
     const reponses = posees.map(() => null);
     const poser = (i) => {
       clearInterval(minuteur);
@@ -101,8 +106,8 @@
     const pluriel = bonnes > 1 ? "s" : "";
     const message = score === 100 ? "Sans faute, bravo\u00a0!" : score >= seuil ? "Bravo, vous connaissez bien le sujet\u00a0!" : score >= 50 ? "Bien joué\u00a0! Le corrigé vous aidera à compléter." : "Chaque réponse du corrigé vous apprendra quelque chose.";
     const partager = el("button", { class: "bouton discret", type: "button", onclick: async () => {
-      const text = `J'ai obtenu ${score}\u00a0% au Quiz du mois d'eGuide Santé. Et vous, combien\u00a0?`;
-      const url = "https://eguide.aggo-sante.fr/quiz.html";
+      const text = `J'ai obtenu ${score}\u00a0% au ${quiz.titre} d'eGuide Santé. Et vous, combien\u00a0?`;
+      const url = "https://eguide.aggo-sante.fr/quiz.html" + (quiz === general ? "" : `?quiz=${quiz.id}`);
       try {
         if (navigator.share) return await navigator.share({ text, url });
         await navigator.clipboard.writeText(`${text}\n${url}`);
@@ -169,7 +174,8 @@
       ev.preventDefault();
       if (!nom.value.trim()) return nom.focus();
       document.getElementById("attestation-nom").textContent = nom.value.trim();
-      document.getElementById("attestation-edition").textContent = edition.deNom;
+      document.getElementById("attestation-quiz").textContent = quiz.titre;
+      document.getElementById("attestation-edition").textContent = quiz.attestation;
       document.getElementById("attestation-score").textContent = `${score}\u00a0%${score === 100 ? ", sans faute" : ""}`;
       document.getElementById("attestation-date").textContent = `Le ${new Date().toLocaleDateString("fr-FR")}`;
       document.body.classList.add("imprime-attestation");

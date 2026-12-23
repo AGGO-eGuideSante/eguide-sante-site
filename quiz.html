@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le Quiz du mois : handicap, autonomie, aidants</title>
-<meta name="description" content="Testez vos connaissances sur le handicap, l'autonomie, les aidants et la santé en 10 ou 25 questions. Gratuit, avec le corrigé et une attestation de réussite.">
+<title>Quiz handicap, autonomie, aidants, qualité | eGuide Santé</title>
+<meta name="description" content="Testez vos connaissances : quiz général, ou quiz qualité, certification et évaluation, en 10 ou 25 questions.">
 <link rel="canonical" href="https://eguide.aggo-sante.fr/quiz.html">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="eGuide Santé">
-<meta property="og:title" content="Le Quiz du mois : handicap, autonomie, aidants"><meta property="og:description" content="Testez vos connaissances sur le handicap, l'autonomie, les aidants et la santé en 10 ou 25 questions. Gratuit, avec le corrigé et une attestation de réussite.">
+<meta property="og:title" content="Quiz handicap, autonomie, aidants, qualité | eGuide Santé"><meta property="og:description" content="Testez vos connaissances : quiz général, ou quiz qualité, certification et évaluation, en 10 ou 25 questions.">
 <meta name="theme-color" content="#14213D">
 <link rel="icon" href="img/icone.png">
 <link rel="preload" href="fonts/atkinson-700.ttf" as="font" type="font/ttf" crossorigin>
@@ -24,9 +24,10 @@
 </div></header>
 <main id="contenu">
 <nav class="ariane large" aria-label="Vous êtes ici"><ol><li><a href="index.html">Accueil</a></li><li><span aria-current="page">Quiz</span></li></ol></nav>
-<div class="large quiz"><div class="quiz-titre"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 15v3M8 20h8"/></svg><h1>Le Quiz du mois</h1></div>
+<div class="large quiz"><div class="quiz-titre"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 15v3M8 20h8"/></svg><h1 id="quiz-titre">Quiz général</h1></div>
 <p id="quiz-edition"></p>
-<p class="chapeau">Handicap, autonomie, aidants, santé : que savez-vous vraiment ? Toutes les réponses sont dans les fiches.</p>
+<form class="choix-quiz" action="quiz.html"><label for="choix-quiz">Choisir un quiz</label><select id="choix-quiz" name="quiz"><option value="general">Quiz général</option><option value="qualite">Qualité, gestion des risques, certification et évaluation</option></select><button class="bouton" type="submit">Changer de quiz</button></form>
+<p class="chapeau" id="quiz-presentation">Toutes les réponses sont dans les fiches.</p>
 <noscript><p>Le quiz a besoin de JavaScript pour fonctionner. Vous pouvez lire toutes les fiches sans lui.</p></noscript>
 <div id="quiz">
 <section class="quiz-niveau"><h2>Découverte</h2><p>10 questions, sans chrono. À votre rythme.</p><button class="bouton" type="button" data-niveau="decouverte">Commencer la Découverte</button></section>
@@ -35,7 +36,7 @@
 <button class="bouton" type="button" data-niveau="defi">Relever le Défi</button></section>
 </div>
 <p><small>Votre score n’est ni enregistré ni envoyé. Le quiz donne des informations générales : il ne remplace pas l’avis d’un professionnel.</small></p></div>
-<section id="attestation"><p><strong>eGuide Santé</strong></p><h2>Attestation de réussite au Quiz du mois</h2><p>Bravo à</p><p id="attestation-nom"></p><p>pour sa réussite au Défi <span id="attestation-edition"></span> :<br>25 questions sur le handicap, l’autonomie, les aidants et la santé.</p><p id="attestation-score"></p><p id="attestation-date"></p><p><small>eGuide Santé est créé et édité par AGGO, Conseils en santé &amp; médico-social.<br>Cette attestation est un souvenir du quiz : ce n’est ni un diplôme, ni une certification, ni une attestation de formation.</small></p></section>
+<section id="attestation"><p><strong>eGuide Santé</strong></p><h2>Attestation de réussite au <span id="attestation-quiz"></span></h2><p>Bravo à</p><p id="attestation-nom"></p><p>pour sa réussite au Défi <span id="attestation-edition"></span><br>(25 questions)</p><p id="attestation-score"></p><p id="attestation-date"></p><p><small>eGuide Santé est créé et édité par AGGO, Conseils en santé &amp; médico-social.<br>Cette attestation est un souvenir du quiz : ce n’est ni un diplôme, ni une certification, ni une attestation de formation.</small></p></section>
 <script src="quiz-questions.js" defer></script><script src="quiz.js" defer></script>
 </main>
 <footer class="pied"><div class="large">

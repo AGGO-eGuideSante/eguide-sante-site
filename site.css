@@ -165,12 +165,16 @@ ul.liens, ul.resultats { list-style: none; margin: 0; padding: 0; }
   body { font-size: 11pt; }
 }
 
-/* Le Quiz du mois */
+/* Les quiz */
 .bandeau-quiz { background: #FEF3C7; }
 .bandeau-quiz > div { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .bandeau-quiz svg, .quiz-titre svg { flex: none; color: var(--orange); }
 .bandeau-quiz > div > div { flex: 1 1 300px; }
 .bandeau-quiz h2, .bandeau-quiz p { margin-bottom: .2em; }
+.choix-quiz { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 20px; }
+.choix-quiz label { flex: 1 0 100%; font-weight: 700; }
+.choix-quiz select { flex: 1 1 260px; min-width: 0; max-width: 100%; min-height: 50px; padding: 10px 12px; border: 2px solid var(--encre); border-radius: 8px; background: #fff; color: var(--encre); font: inherit; }
+.bandeau-quiz .choix-quiz { flex: 1 1 300px; min-width: 0; margin: 0; }
 .quiz { max-width: 760px; }
 .quiz-titre { display: flex; align-items: center; gap: 16px; }
 .quiz-titre h1 { margin: 0; }
