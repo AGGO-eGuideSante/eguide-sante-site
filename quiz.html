@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz handicap, autonomie, aidants, qualité | eGuide Santé</title>
-<meta name="description" content="Testez vos connaissances : quiz général, handicap, droits, aidants, santé mentale, grand âge, urgence, qualité, en 10 ou 25 questions.">
+<meta name="description" content="Testez vos connaissances : quiz général, handicap, droits, aidants, santé mentale, grand âge, urgence, qualité.">
 <link rel="canonical" href="https://eguide.aggo-sante.fr/quiz.html">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="eGuide Santé">
-<meta property="og:title" content="Quiz handicap, autonomie, aidants, qualité | eGuide Santé"><meta property="og:description" content="Testez vos connaissances : quiz général, handicap, droits, aidants, santé mentale, grand âge, urgence, qualité, en 10 ou 25 questions.">
+<meta property="og:title" content="Quiz handicap, autonomie, aidants, qualité | eGuide Santé"><meta property="og:description" content="Testez vos connaissances : quiz général, handicap, droits, aidants, santé mentale, grand âge, urgence, qualité.">
 <meta name="theme-color" content="#14213D">
 <link rel="icon" href="img/icone.png">
 <link rel="preload" href="fonts/atkinson-700.ttf" as="font" type="font/ttf" crossorigin>
@@ -29,14 +29,10 @@
 <form class="choix-quiz" action="quiz.html"><label for="choix-quiz">Choisir un quiz</label><select id="choix-quiz" name="quiz"><option value="general">Quiz général</option><option value="qualite">Qualité, gestion des risques, certification et évaluation</option><option value="vocabulaire">Vocabulaire médico-social : les mots à savoir</option><option value="droits">Droits et démarches</option><option value="aidants">Aidants et répit</option><option value="sante-mentale">Santé mentale</option><option value="grand-age">Grand âge</option><option value="handicap">Situations de handicap</option><option value="urgence">Urgence, maltraitance, souffrance</option></select><button class="bouton" type="submit">Changer de quiz</button></form>
 <p class="chapeau" id="quiz-presentation">Toutes les réponses sont dans les fiches.</p>
 <noscript><p>Le quiz a besoin de JavaScript pour fonctionner. Vous pouvez lire toutes les fiches sans lui.</p></noscript>
-<div id="quiz">
-<section class="quiz-niveau"><h2>Découverte</h2><p>10 questions, sans chrono. À votre rythme.</p><button class="bouton" type="button" data-niveau="decouverte">Commencer la Découverte</button></section>
-<section class="quiz-niveau"><h2>Défi</h2><p>25 questions, avec un chrono si vous le voulez. Une attestation dès 80 % de réussite.</p>
-<fieldset><legend>Le chrono</legend><label><input type="radio" name="chrono" value="15" checked>15 secondes par question</label><label><input type="radio" name="chrono" value="30">30 secondes par question</label><label><input type="radio" name="chrono" value="0">Sans chrono</label></fieldset>
-<button class="bouton" type="button" data-niveau="defi">Relever le Défi</button></section>
-</div>
-<p><small>Votre score n’est ni enregistré ni envoyé. Le quiz donne des informations générales : il ne remplace pas l’avis d’un professionnel.</small></p></div>
-<section id="attestation"><p><strong>eGuide Santé</strong></p><h2>Attestation de réussite au <span id="attestation-quiz"></span></h2><p>Bravo à</p><p id="attestation-nom"></p><p>pour sa réussite au Défi <span id="attestation-edition"></span><br>(25 questions)</p><p id="attestation-score"></p><p id="attestation-date"></p><p><small>eGuide Santé est créé et édité par AGGO, Conseils en santé &amp; médico-social.<br>Cette attestation est un souvenir du quiz : ce n’est ni un diplôme, ni une certification, ni une attestation de formation.</small></p></section>
+<div id="quiz"></div>
+<p><small>Votre niveau, vos scores et vos statistiques restent dans ce navigateur, sur cet appareil : rien n’est envoyé, et vous pouvez tout effacer.</small></p>
+<p><small>Les questions et les réponses s'appuient sur des sources officielles et documentées, citées dans les contenus d'eGuide Santé. Elles sont données à titre d'information et n'engagent pas la responsabilité d'eGuide Santé : les règles peuvent changer. Avant une démarche ou une décision, vérifiez auprès de l'organisme ou du professionnel concerné. <a href="conditions-utilisation.html">Conditions d’utilisation</a></small></p></div>
+<section id="attestation"><p><strong>eGuide Santé</strong></p><h2>Attestation de réussite au <span id="attestation-quiz"></span></h2><p>Bravo à</p><p id="attestation-nom"></p><p>pour sa réussite au quiz <span id="attestation-edition"></span><br><span id="attestation-niveau"></span></p><p id="attestation-score"></p><p id="attestation-date"></p><p><small>eGuide Santé est créé et édité par AGGO, Conseils en santé &amp; médico-social.<br>Cette attestation est un souvenir du quiz : ce n’est ni un diplôme, ni une certification, ni une attestation de formation.</small></p></section>
 <script src="quiz-questions.js" defer></script><script src="quiz.js" defer></script>
 </main>
 <footer class="pied"><div class="large">

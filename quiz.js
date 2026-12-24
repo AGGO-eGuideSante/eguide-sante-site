@@ -1,8 +1,11 @@
-// Les quiz, version site (quiz.html = le général ; quiz.html?quiz=qualite = un domaine). Tout se passe dans le navigateur : ni score ni nom ne sont enregistrés ou envoyés.
+// Les quiz, version site (quiz.html = le général ; quiz.html?quiz=qualite = un domaine). Tout se passe dans le navigateur : rien n'est envoyé.
+// Le niveau choisi, les scores et les statistiques sont gardés dans ce navigateur (localStorage), et s'effacent avec
+// « Effacer mon parcours ». Le nom de l'attestation n'est jamais gardé. Mêmes règles que l'application (src/lib/quiz.ts).
 // Les questions viennent de src/data/quiz.ts (window.QUIZ, écrit par generer.mjs).
 {
   const zone = document.getElementById("quiz");
-  const { editions, domaines, seuil } = window.QUIZ;
+  const { editions, domaines, seuil, niveaux } = window.QUIZ;
+  const ordre = Object.keys(niveaux); // du plus facile au plus difficile
   const maintenant = new Date();
   const mois = `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, "0")}`;
   const general = editions.filter((x) => x.cle <= mois).at(-1) ?? editions[0];
@@ -11,7 +14,7 @@
   document.getElementById("quiz-titre").textContent = quiz.titre;
   document.getElementById("quiz-edition").textContent = quiz.sousTitre;
   document.getElementById("choix-quiz").value = quiz.id;
-  const choixNiveau = zone.innerHTML;
+  const tous = [general, ...domaines];
   let minuteur;
 
   // Fabrique un élément : el("p", { class: "x" }, "texte", autreElement)
@@ -44,16 +47,105 @@
     zone.scrollIntoView({ block: "start", behavior: "instant" });
   };
 
+  // --- Le parcours, gardé dans ce navigateur ---------------------------------------------------
+  const CLE = "eguide-quiz-v1";
+  const vide = () => ({ scores: {}, parties: 0, bonnes: 0, posees: 0, dernieres: [] });
+  let enregistre = true; // faux si le navigateur refuse (navigation privée, réglage) : le quiz marche quand même
+  let parcours = vide();
+  try { parcours = { ...vide(), ...JSON.parse(localStorage.getItem(CLE) ?? "{}") }; } catch { enregistre = false; }
+  const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(parcours)); } catch { enregistre = false; } };
+  const meilleur = (q, n) => parcours.scores[q.cle]?.[n];
+  const estValide = (q, n) => (meilleur(q, n) ?? 0) >= seuil;
+  const noter = (niveau, bonnes, posees) => {
+    const score = Math.round((bonnes / posees) * 100);
+    parcours.scores[quiz.cle] = { ...parcours.scores[quiz.cle], [niveau]: Math.max(meilleur(quiz, niveau) ?? 0, score) };
+    parcours.parties++;
+    parcours.bonnes += bonnes;
+    parcours.posees += posees;
+    parcours.dernieres = [{ titre: quiz.titre, niveau, score, le: new Date().toISOString() }, ...parcours.dernieres].slice(0, 5);
+    garder();
+  };
+  // L'étape conseillée : valider ce quiz, monter de niveau, puis changer de quiz
+  const etapeSuivante = (niveau) => {
+    const monte = ordre.slice(ordre.indexOf(niveau)).find((n) => !estValide(quiz, n));
+    if (monte) return { quiz, niveau: monte };
+    const gravi = ordre.every((n) => estValide(quiz, n)); // sinon on reste au niveau choisi
+    for (const n of gravi ? ordre : [niveau, ...ordre]) {
+      const autre = tous.find((q) => !estValide(q, n));
+      if (autre) return { quiz: autre, niveau: n };
+    }
+    return null;
+  };
+  const nomEtape = (x) => `${x.quiz.titre}, niveau ${niveaux[x.niveau].titre}`;
+  const allerA = (x) => {
+    parcours.niveau = x.niveau;
+    garder();
+    if (x.quiz === quiz) return accueil();
+    location.href = `quiz.html?quiz=${x.quiz.id}`;
+  };
+
+  // --- L'accueil du quiz : le niveau, le chrono, le parcours -------------------------------------
   const accueil = () => {
     clearInterval(minuteur);
-    zone.innerHTML = choixNiveau;
-    brancher();
+    afficher(...ecranNiveau());
   };
-  const brancher = () => {
-    for (const b of zone.querySelectorAll("[data-niveau]")) {
-      b.addEventListener("click", () => jouer(b.dataset.niveau, b.dataset.niveau === "defi" ? Number(zone.querySelector("[name=chrono]:checked").value) : 0));
-    }
-  };
+  function ecranNiveau() {
+    const chrono = el("fieldset", {}, el("legend", {}, "Le chrono"), ...[[15, "15 secondes par question"], [30, "30 secondes par question"], [0, "Sans chrono"]].map(([v, t]) =>
+      el("label", {}, el("input", { type: "radio", name: "chrono", value: String(v) }), t)));
+    const erreur = el("p", { class: "faux", role: "alert" });
+    const bouton = el("button", { class: "bouton", type: "submit" });
+    let chronoTouche = false;
+    chrono.addEventListener("change", () => { chronoTouche = true; });
+    const actualiser = () => {
+      const n = parcours.niveau;
+      chrono.hidden = !n || n === "decouverte";
+      if (!chronoTouche) chrono.querySelector(`[value="${n === "expert" ? 30 : 15}"]`).checked = true;
+      bouton.textContent = n ? `Commencer, niveau ${niveaux[n].titre}` : "Commencer";
+    };
+    const choix = el("fieldset", { class: "quiz-niveaux" }, el("legend", { class: "invisible" }, "Votre niveau"), ...ordre.map((n) => {
+      const score = meilleur(quiz, n);
+      return el("label", {},
+        el("input", { type: "radio", name: "niveau", value: n, checked: parcours.niveau === n, onchange: () => { parcours.niveau = n; erreur.textContent = ""; garder(); actualiser(); } }),
+        el("span", {}, el("strong", {}, niveaux[n].titre), el("em", {}, niveaux[n].public), el("span", {}, niveaux[n].description),
+          score !== undefined && el("span", { class: score >= seuil ? "juste" : "score" }, score >= seuil ? `✓ Niveau validé, meilleur score\u00a0: ${score}\u00a0%` : `Votre meilleur score\u00a0: ${score}\u00a0%`)));
+    }));
+    actualiser();
+    return [
+      el("form", { class: "quiz-depart", onsubmit: (ev) => {
+        ev.preventDefault();
+        const n = parcours.niveau;
+        if (!n) { erreur.textContent = "Choisissez d’abord votre niveau."; return zone.querySelector("[name=niveau]").focus(); }
+        jouer(n, n === "decouverte" ? 0 : Number(chrono.querySelector(":checked").value));
+      } }, el("h2", {}, "Quel est votre niveau\u00a0?"), choix, chrono, erreur, bouton),
+      ...(parcours.parties ? [monParcours()] : []),
+      ...(enregistre ? [] : [el("p", {}, el("small", {}, "Votre navigateur ne permet pas de garder votre parcours\u00a0: il sera oublié en quittant la page."))]),
+    ];
+  }
+  function monParcours() {
+    const { parties, bonnes, posees, dernieres } = parcours;
+    const s = parties > 1 ? "s" : "";
+    const etape = etapeSuivante(parcours.niveau ?? ordre[0]);
+    return el("section", { class: "quiz-niveau" },
+      el("h2", {}, "Mon parcours"),
+      el("p", {}, `${parties} partie${s} jouée${s}, ${Math.round((bonnes / posees) * 100)}\u00a0% de bonnes réponses.`),
+      ...ordre.map((n) => {
+        const valides = tous.filter((q) => estValide(q, n)).length;
+        return el("p", { class: "quiz-progres" }, el("strong", {}, niveaux[n].titre), el("span", {}, `${valides} quiz validé${valides > 1 ? "s" : ""} sur ${tous.length}`),
+          el("progress", { max: tous.length, value: valides, "aria-hidden": "true" }));
+      }),
+      el("p", {}, el("small", {}, `Un quiz est validé dès ${seuil}\u00a0%. Le Quiz général change chaque mois\u00a0: il se valide à nouveau.`)),
+      el("h3", {}, "Mes dernières parties"),
+      el("ul", {}, ...dernieres.map((p) => el("li", {}, `${new Date(p.le).toLocaleDateString("fr-FR")}\u00a0: ${p.titre}, ${niveaux[p.niveau].titre}, ${p.score}\u00a0%`))),
+      el("p", {}, el("strong", {}, etape ? `Étape conseillée\u00a0: ${nomEtape(etape)}` : "Vous avez validé tous les quiz, à tous les niveaux. Bravo\u00a0!")),
+      el("p", { class: "quiz-boutons" },
+        etape && el("button", { class: "bouton discret", type: "button", onclick: () => allerA(etape) }, "Aller à cette étape"),
+        el("button", { class: "bouton discret", type: "button", onclick: () => {
+          if (!confirm("Effacer vos scores et vos statistiques de ce navigateur\u00a0? C’est définitif.")) return;
+          parcours = vide();
+          try { localStorage.removeItem(CLE); } catch { /* rien n'était gardé */ }
+          accueil();
+        } }, "Effacer mon parcours")));
+  }
 
   function jouer(niveau, chrono) {
     const posees = melanger(quiz[niveau]).map((q) => ({ q, choix: melanger(q.reponses) }));
@@ -104,10 +196,11 @@
   function resultat(niveau, chrono, posees, reponses) {
     const bonnes = posees.filter((p, i) => reponses[i] === p.q.reponses[0]).length;
     const score = Math.round((bonnes / posees.length) * 100);
+    noter(niveau, bonnes, posees.length);
     const pluriel = bonnes > 1 ? "s" : "";
     const message = score === 100 ? "Sans faute, bravo\u00a0!" : score >= seuil ? "Bravo, vous connaissez bien le sujet\u00a0!" : score >= 50 ? "Bien joué\u00a0! Le corrigé vous aidera à compléter." : "Chaque réponse du corrigé vous apprendra quelque chose.";
     const partager = el("button", { class: "bouton discret", type: "button", onclick: async () => {
-      const text = `J'ai obtenu ${score}\u00a0% au ${quiz.titre} d'eGuide Santé. Et vous, combien\u00a0?`;
+      const text = `J'ai obtenu ${score}\u00a0% au ${quiz.titre} d'eGuide Santé (niveau ${niveaux[niveau].titre}). Et vous, combien\u00a0?`;
       const url = "https://eguide.aggo-sante.fr/quiz.html" + (quiz === general ? "" : `?quiz=${quiz.id}`);
       try {
         if (navigator.share) return await navigator.share({ text, url });
@@ -116,12 +209,19 @@
       } catch { /* partage annulé */ }
     } }, "Partager mon score");
 
+    // L'étape conseillée après une réussite ; sous 50 %, on propose de revenir au niveau d'avant
+    const valide = score >= seuil;
+    const plusFacile = ordre[ordre.indexOf(niveau) - 1];
+    const suite = valide ? etapeSuivante(niveau) : score < 50 && plusFacile ? { quiz, niveau: plusFacile } : null;
     afficher(
-      el("div", { class: "quiz-score" }, el("h2", {}, `${score}\u00a0%`), el("p", {}, el("strong", {}, `${bonnes} bonne${pluriel} réponse${pluriel} sur ${posees.length}`)), el("p", {}, message)),
-      ...(niveau === "defi" && score >= seuil ? [attestation(score)] : []),
+      el("div", { class: "quiz-score" }, el("h2", {}, `${score}\u00a0%`), el("p", {}, el("strong", {}, `${bonnes} bonne${pluriel} réponse${pluriel} sur ${posees.length}`)), el("p", {}, message),
+        el("p", { class: valide ? "juste" : "" }, valide ? `✓ Niveau ${niveaux[niveau].titre} validé` : `Il faut ${seuil}\u00a0% pour valider le niveau ${niveaux[niveau].titre}.`)),
+      ...(suite ? [el("section", { class: "quiz-niveau" }, el("h2", {}, valide ? "Votre prochaine étape" : "Pour progresser"), el("p", {}, nomEtape(suite)),
+        el("button", { class: "bouton", type: "button", onclick: () => allerA(suite) }, valide ? "Continuer mon parcours" : `Essayer le niveau ${niveaux[suite.niveau].titre}`))] : []),
+      ...(niveau !== "decouverte" && valide ? [attestation(score, niveau)] : []),
       el("p", { class: "quiz-boutons" }, partager,
         el("button", { class: "bouton discret", type: "button", onclick: () => jouer(niveau, chrono) }, "Rejouer"),
-        el("button", { class: "bouton discret", type: "button", onclick: accueil }, niveau === "defi" ? "Changer de niveau" : "Passer au Défi")),
+        el("button", { class: "bouton discret", type: "button", onclick: accueil }, "Niveaux et parcours")),
       el("h2", {}, "Les bonnes réponses"),
       el("ol", { class: "corrige" }, ...posees.map(({ q }, i) => {
         const juste = reponses[i] === q.reponses[0];
@@ -169,7 +269,7 @@
     Promise.allSettled(fins).then(() => scene.remove());
   }
 
-  function attestation(score) {
+  function attestation(score, niveau) {
     const nom = el("input", { id: "quiz-nom", name: "nom", autocomplete: "name", maxlength: "60", required: true });
     return el("form", { class: "encadre", onsubmit: (ev) => {
       ev.preventDefault();
@@ -177,6 +277,7 @@
       document.getElementById("attestation-nom").textContent = nom.value.trim();
       document.getElementById("attestation-quiz").textContent = quiz.titre;
       document.getElementById("attestation-edition").textContent = quiz.attestation;
+      document.getElementById("attestation-niveau").textContent = `niveau ${niveaux[niveau].titre} (${quiz[niveau].length} questions)`;
       document.getElementById("attestation-score").textContent = `${score}\u00a0%${score === 100 ? ", sans faute" : ""}`;
       document.getElementById("attestation-date").textContent = `Le ${new Date().toLocaleDateString("fr-FR")}`;
       document.body.classList.add("imprime-attestation");
@@ -190,5 +291,5 @@
       el("button", { class: "bouton", type: "submit" }, "Imprimer ou enregistrer en PDF"));
   }
 
-  brancher();
+  zone.replaceChildren(...ecranNiveau());
 }
