@@ -97,7 +97,8 @@ summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
 details[open] { padding-bottom: 12px; }
 .sources { margin-top: 32px; font-size: 1rem; }
 .sources h2 { font-size: 1.2rem; }
-.suite { grid-column: 1 / -1; }
+.suite { grid-column: 1 / -1; position: relative; z-index: 1; background: #fff; } /* passe devant le sommaire, qui reste collé en haut */
+.situations-liees { margin-bottom: 40px; }
 .voisines { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
 .voisines a { padding: 16px 20px; border-radius: 12px; background: var(--gris); font-weight: 700; line-height: 1.35; text-decoration: none; }
 .voisines a:hover { text-decoration: underline; }
