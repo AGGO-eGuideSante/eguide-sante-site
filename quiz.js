@@ -16,6 +16,7 @@
   document.getElementById("choix-quiz").value = quiz.id;
   const tous = [general, ...domaines];
   let minuteur;
+  const DELAI_VALIDATION = 500; // en ms : le temps de voir la réponse choisie (même durée que l'application)
 
   // Fabrique un élément : el("p", { class: "x" }, "texte", autreElement)
   const el = (nom, attributs = {}, ...enfants) => {
@@ -154,26 +155,36 @@
       clearInterval(minuteur);
       const { q, choix } = posees[i];
       const derniere = i === posees.length - 1;
+      let validee = false; // une réponse vient d'être touchée : la suite arrive
       const suivante = () => {
         clearInterval(minuteur);
         if (derniere) resultat(niveau, chrono, posees, reponses);
         else poser(i + 1);
       };
-      const bouton = el("button", { class: "bouton", type: "button", onclick: suivante });
-      const nommer = () => { bouton.textContent = derniere ? "Voir mon résultat" : reponses[i] ? "Suivant" : "Passer"; };
-      nommer();
+      // Toucher une réponse la valide : elle s'affiche choisie un court instant, puis la question suivante arrive.
+      // Des boutons, et non des cases rondes : au clavier, les flèches valideraient une réponse sans le vouloir.
+      const boutons = choix.map((r) => el("button", { type: "button", "aria-pressed": String(reponses[i] === r), onclick: () => {
+        if (validee) return; // un double clic ne répond pas à la question suivante
+        validee = true;
+        clearInterval(minuteur);
+        reponses[i] = r;
+        boutons.forEach((b, j) => b.setAttribute("aria-pressed", String(choix[j] === r)));
+        setTimeout(suivante, DELAI_VALIDATION);
+      } }, r));
+      // Facultatif : passer sans répondre, ou garder sa réponse quand on est revenu en arrière
+      const passer = el("button", { class: "bouton discret", type: "button", onclick: () => { if (!validee) suivante(); } },
+        reponses[i] ? (derniere ? "Voir mon résultat" : "Garder ma réponse") : derniere ? "Terminer sans répondre" : "Passer cette question");
       const indice = el("details", { class: "indice" }, el("summary", {}, "Indice"), el("p", {}, q.indice));
       let reste = chrono;
       const temps = chrono > 0 && el("p", { class: "chrono", role: "timer" });
       const ecrireTemps = () => {
-        temps.textContent = indice.open ? `En pause, ${reste} s restantes` : `${reste} s`;
+        temps.textContent = `${reste} s`;
         temps.classList.toggle("presse", reste <= 5);
       };
       if (temps) {
         ecrireTemps();
-        indice.addEventListener("toggle", ecrireTemps);
         minuteur = setInterval(() => {
-          if (indice.open || document.hidden) return;
+          if (document.hidden) return; // l'indice, lui, n'arrête pas le chrono
           reste--;
           if (reste <= 0) suivante();
           else ecrireTemps();
@@ -183,11 +194,10 @@
         el("p", { class: "quiz-avancement" }, el("progress", { max: posees.length, value: i + 1, "aria-hidden": "true" }), `Question ${i + 1} sur ${posees.length}`),
         ...(temps ? [temps] : []),
         el("h2", { id: "quiz-question" }, q.question),
-        el("div", { class: "quiz-reponses", role: "radiogroup", "aria-labelledby": "quiz-question" }, ...choix.map((r) =>
-          el("label", {}, el("input", { type: "radio", name: "reponse", checked: reponses[i] === r, onchange: () => { reponses[i] = r; nommer(); } }), el("span", {}, r)))),
+        el("div", { class: "quiz-reponses", role: "group", "aria-labelledby": "quiz-question" }, ...boutons),
         indice,
-        el("p", { class: "quiz-boutons" }, bouton,
-          chrono === 0 && i > 0 && el("button", { class: "bouton discret", type: "button", onclick: () => poser(i - 1) }, "Question précédente")),
+        el("p", { class: "quiz-boutons" }, passer,
+          chrono === 0 && i > 0 && el("button", { class: "bouton discret", type: "button", onclick: () => { if (!validee) poser(i - 1); } }, "Question précédente")),
       );
     };
     poser(0);
