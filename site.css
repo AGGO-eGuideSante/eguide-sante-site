@@ -104,6 +104,12 @@ details[open] { padding-bottom: 12px; }
 .voisines a:hover { text-decoration: underline; }
 .voisines a + a, .voisines span + a { text-align: right; }
 .voisines small { display: block; font-weight: 400; }
+.meme-theme { margin-bottom: 40px; }
+.meme-theme ul { list-style: none; margin: 0; padding: 0; columns: 300px 2; column-gap: 28px; }
+.meme-theme li, .plan li { padding: 6px 0; line-height: 1.35; break-inside: avoid; }
+.meme-theme [aria-current] { font-weight: 700; }
+.plan { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; margin-bottom: 40px; }
+.plan ul { list-style: none; margin: 0; padding: 0; }
 
 .appli { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: 26px 30px; border-radius: 16px; background: var(--encre); color: #fff; }
 .appli img { border-radius: 14px; }
@@ -161,7 +167,7 @@ ul.liens, ul.resultats { list-style: none; margin: 0; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print {
-  .entete, .pied ul, .maquette, .ariane, .sommaire, .appli, .voisines, .suite, .partager, .fiche-photo { display: none; }
+  .entete, .pied ul, .maquette, .ariane, .sommaire, .appli, .voisines, .meme-theme, .suite, .partager, .fiche-photo { display: none; }
   .fiche { display: block; }
   body { font-size: 11pt; }
 }
